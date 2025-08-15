@@ -13,6 +13,8 @@ class AudioStreamer {
   static const int DEFAULT_SAMPLING_RATE = 44100;
 
   int _sampleRate = DEFAULT_SAMPLING_RATE;
+  int _audioSource = MediaRecorder.AudioSource.DEFAULT;
+  int _bufferSize = 6400;
   Stream<List<double>>? _stream;
   static AudioStreamer? _instance;
 
@@ -35,6 +37,18 @@ class AudioStreamer {
     _stream = null;
   }
 
+  int get audioSource => _audioSource;
+  set audioSource(int source) {
+    _audioSource = source;
+    _stream = null;
+  }
+
+  int get bufferSize => _bufferSize;
+  set bufferSize(int size) {
+    _bufferSize = size;
+    _stream = null;
+  }
+
   /// The actual sampling rate.
   ///
   /// The actual sampling rate may be different from the requested sampling rate.
@@ -45,7 +59,11 @@ class AudioStreamer {
 
   /// The stream of audio samples.
   Stream<List<double>> get audioStream => _stream ??= _noiseEventChannel
-      .receiveBroadcastStream({"sampleRate": sampleRate})
+      .receiveBroadcastStream({
+        "sampleRate": sampleRate,
+        "audioSource": audioSource,
+        "bufferSize": bufferSize
+      })
       .map((buffer) => buffer as List<dynamic>?)
       .map((list) => (list != null && list.isNotEmpty && list[0] is double)
           ? list.cast<double>()
